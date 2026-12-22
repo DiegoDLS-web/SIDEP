@@ -13,6 +13,7 @@ import { uploadImage, uploadPdf } from '../../../shared/storage';
 import { validate } from '../../../middlewares/validate';
 import { cambiarPasswordDto } from '../../autenticacion/dtos/auth.dto';
 import configuracionesRoutes from './configuraciones.routes';
+import hojaVidaRoutes from './hoja-vida.routes';
 
 const router = Router();
 
@@ -33,5 +34,8 @@ router.get('/configuracion-operativa', protect, obtenerConfiguracionOperativa);
 
 // 4. Configuraciones Globales del Sistema
 router.use('/configuraciones', configuracionesRoutes);
+
+// 5. Hoja de vida del voluntario
+router.use('/hoja-vida', hojaVidaRoutes);
 
 export default router;

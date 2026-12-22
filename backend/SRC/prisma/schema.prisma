@@ -293,6 +293,10 @@ model Usuario {
   partesObac              ParteEmergencia[]
   passwordResetTokens     PasswordResetToken[]
   unidadesConductor       UnidadEnEmergencia[]
+  antecedentesVoluntario  AntecedenteVoluntario[] @relation("AntecedenteVoluntario")
+  antecedentesRegistrados AntecedenteVoluntario[] @relation("AntecedenteRegistrador")
+  cursosVoluntario        CursoVoluntario[]       @relation("CursoVoluntario")
+  cursosCreados           CursoVoluntario[]       @relation("CursoCreador")
   cargo                   CatalogoCargoOficialidad? @relation(fields: [cargoId], references: [id])
   estadoVoluntario        CatalogoEstadoVoluntario? @relation(fields: [estadoVoluntarioId], references: [id])
   grupoSanguineo          CatalogoGrupoSanguineo?   @relation(fields: [grupoSanguineoId], references: [id])
@@ -661,4 +665,46 @@ model AsistenciaCuartelero {
   @@index([fecha])
   @@index([estadoAsistencia])
   @@map("asistencia_cuartelero")
+}
+
+model AntecedenteVoluntario {
+  id                String   @id @db.VarChar(36)
+  usuarioRut        String   @map("usuario_rut") @db.VarChar(20)
+  tipo              String   @db.VarChar(20)
+  fecha             DateTime @db.Date
+  titulo            String   @db.VarChar(200)
+  detalle           String   @db.Text
+  gravedad          String?  @db.VarChar(20)
+  otorgadoPor       String?  @map("otorgado_por") @db.VarChar(200)
+  archivoUrl        String?  @map("archivo_url") @db.Text
+  archivoPublicId   String?  @map("archivo_public_id") @db.VarChar(255)
+  registradoPorRut  String   @map("registrado_por_rut") @db.VarChar(20)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  usuario           Usuario  @relation("AntecedenteVoluntario", fields: [usuarioRut], references: [rut], onDelete: Cascade)
+  registradoPor     Usuario  @relation("AntecedenteRegistrador", fields: [registradoPorRut], references: [rut], onDelete: Restrict)
+
+  @@index([usuarioRut, tipo, fecha])
+  @@map("antecedente_voluntario")
+}
+
+model CursoVoluntario {
+  id              String    @id @db.VarChar(36)
+  usuarioRut      String    @map("usuario_rut") @db.VarChar(20)
+  nombre          String    @db.VarChar(200)
+  institucion     String?   @db.VarChar(200)
+  fechaInicio     DateTime? @map("fecha_inicio") @db.Date
+  fechaTermino    DateTime? @map("fecha_termino") @db.Date
+  horas           Int?
+  estado          String    @default("CURSANDO") @db.VarChar(20)
+  archivoUrl      String?   @map("archivo_url") @db.Text
+  archivoPublicId String?   @map("archivo_public_id") @db.VarChar(255)
+  creadoPorRut    String    @map("creado_por_rut") @db.VarChar(20)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  usuario         Usuario   @relation("CursoVoluntario", fields: [usuarioRut], references: [rut], onDelete: Cascade)
+  creadoPor       Usuario   @relation("CursoCreador", fields: [creadoPorRut], references: [rut], onDelete: Restrict)
+
+  @@index([usuarioRut, estado])
+  @@map("curso_voluntario")
 }
